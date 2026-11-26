@@ -122,9 +122,9 @@ label.field > span { display: block; font-weight: 700; font-size: var(--fs-sm); 
 .hstat small { display: block; font-size: 12px; color: var(--c-text-2); font-weight: 700; }
 .hstat b { font-size: var(--fs-sm); white-space: nowrap; }
 .hstat.neg b { color: var(--c-danger); }
-.nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; z-index: 30; display: grid; grid-template-columns: repeat(7, 1fr); background: rgba(255, 255, 255, .96); backdrop-filter: blur(12px); border-top: 1px solid var(--c-line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; z-index: 30; display: grid; grid-template-columns: repeat(8, 1fr); background: rgba(255, 255, 255, .96); backdrop-filter: blur(12px); border-top: 1px solid var(--c-line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
 @media (min-width: 720px) { .nav { bottom: 16px; border-radius: 0 0 28px 28px; } }
-.nav button { min-height: 52px; border: none; background: none; border-radius: var(--r-sm); font-size: 13px; font-weight: 700; color: var(--c-text-2); cursor: pointer; position: relative; padding: 4px 2px; transition: background var(--t-fast), color var(--t-fast); }
+.nav button { min-height: 52px; border: none; background: none; border-radius: var(--r-sm); font-size: 13px; letter-spacing: -.04em; font-weight: 700; color: var(--c-text-2); cursor: pointer; position: relative; padding: 4px 2px; transition: background var(--t-fast), color var(--t-fast); }
 .nav button .ico { display: block; font-size: 17px; line-height: 1.1; margin-bottom: 2px; }
 .nav button[aria-current="page"] { color: var(--c-primary); background: var(--c-primary-weak); }
 .nav button:active { transform: scale(.94); }
@@ -299,19 +299,19 @@ var CONFIG = {
 
   SIZE_ORDER: ['startup', 'small', 'mid', 'large', 'mega'],
   SIZES: {
-    startup: { label: '신생', difficulty: '극악', money: 5e8, fame: 5, fixedCost: 8e7, marketing: 0.85, care: 1, mgmt: 1.2,
+    startup: { label: '신생', difficulty: '극악', money: 5e8, fame: 5, fixedCost: 8e7, marketing: 0.85, mgmt: 1.2,
       casting: { audition: 0, academy: 0, street: 99 }, paysCasting: false, preFans: 200,
       desc: '자본도 명성도 거의 없어요. 오디션·학원 캐스팅이 불가능해 길거리 캐스팅으로만 멤버를 모아요.' },
-    small: { label: '소형', difficulty: '어려움', money: 15e8, fame: 20, fixedCost: 15e7, marketing: 0.95, care: 2, mgmt: 1.1,
+    small: { label: '소형', difficulty: '어려움', money: 15e8, fame: 20, fixedCost: 15e7, marketing: 0.95, mgmt: 1.1,
       casting: { audition: 0, academy: 5, street: 2 }, paysCasting: false, preFans: 1000,
       desc: '오디션은 열 수 없지만 댄스학원 인맥으로 최대 5명, 길거리로 최대 2명을 뽑아요.' },
-    mid: { label: '중형', difficulty: '보통', money: 35e8, fame: 45, fixedCost: 4e8, marketing: 1.1, care: 3, mgmt: 1.0,
+    mid: { label: '중형', difficulty: '보통', money: 35e8, fame: 45, fixedCost: 4e8, marketing: 1.1, mgmt: 1.0,
       casting: { audition: 2, academy: 99, street: 99 }, paysCasting: true, preFans: 4000,
       desc: '오디션 2명, 나머지는 댄스학원·길거리로. 안정적인 자본과 마케팅 능력을 갖췄어요.' },
-    large: { label: '대형', difficulty: '쉬움', money: 100e8, fame: 75, fixedCost: 10e8, marketing: 1.3, care: 4, mgmt: 0.85,
+    large: { label: '대형', difficulty: '쉬움', money: 100e8, fame: 75, fixedCost: 10e8, marketing: 1.3, mgmt: 0.85,
       casting: { audition: 5, academy: 2, street: 99 }, paysCasting: true, preFans: 12000,
       desc: '오디션 5명·학원 2명까지. 높은 명성과 마케팅 능력이 있지만 고정비도 큽니다.' },
-    mega: { label: '초대형', difficulty: '도전', money: 200e8, fame: 90, fixedCost: 18e8, marketing: 1.45, care: 5, mgmt: 0.8,
+    mega: { label: '초대형', difficulty: '도전', money: 200e8, fame: 90, fixedCost: 18e8, marketing: 1.45, mgmt: 0.8,
       casting: { audition: 7, academy: 2, street: 99 }, paysCasting: true, preFans: 25000, hidden: true,
       desc: '대형 기업이 최고 평가를 받으면 도달하는 단계예요.' }
   },
@@ -325,7 +325,23 @@ var CONFIG = {
 
   MEMBER_UPKEEP: 3e7,       // 멤버 1인당 연간 유지비
   TRAIN_COST: 3e7,          // 트레이닝(능력치 +1 한 단계)
-  CARE_COST: 1e7,           // 개별 케어(행복도 회복)
+  TRAIN_STRESS: 5,          // 트레이닝 시 스트레스 증가
+  UNTRAINABLE: ['character'], // 트레이닝으로 올릴 수 없는 능력치 (인성은 이벤트로만)
+  CARE_COST: 1e7,           // 스트레스 케어
+  CARE_STRESS: -30,         // 스트레스 케어: 스트레스 감소
+  CARE_HAPPY: 10,           // 스트레스 케어: 행복도 증가
+  CARE_BASE: 3,             // 1년 기본 관리 기회
+  CARE_MAX: 5,              // 아이템으로 늘릴 수 있는 최대치
+
+  /* 상점: 한 번 사면 회사 자산으로 계속 유지. tier가 있는 항목은 앞 단계를 먼저 사야 함 */
+  SHOP: [
+    { key: 'practice1', group: '연습실', label: '고급 연습실', price: 8e8, desc: '전신 거울·스프링 마루를 갖춘 연습실', album: { music: 2, fan: 2 } },
+    { key: 'practice2', group: '연습실', label: '최고급 연습실', price: 20e8, req: 'practice1', desc: '모션 캡처·전담 안무팀이 상주하는 연습동', album: { music: 2, fan: 2 } },
+    { key: 'record1', group: '녹음 장비', label: '프로 녹음 장비', price: 7e8, desc: '하이엔드 마이크·프리앰프 세트', album: { music: 3, pop: 1 } },
+    { key: 'record2', group: '녹음 장비', label: '전용 녹음 스튜디오', price: 18e8, req: 'record1', desc: '사옥 지하에 짓는 전용 스튜디오', album: { music: 3, pop: 1 } },
+    { key: 'trainer', group: '멤버 관리', label: '전속 트레이너 계약', price: 12e8, desc: '보컬·댄스 전속 트레이너 팀', care: 1 },
+    { key: 'lounge', group: '멤버 관리', label: '멤버 힐링 라운지', price: 15e8, desc: '숙소 옆 휴식·상담 공간', care: 1 }
+  ],
 
   ALBUM: {
     producer: [
@@ -352,11 +368,11 @@ var CONFIG = {
   },
 
   ACTIVITIES: {
-    musicShow: { label: '음악방송', p: 1, groupFans: 120, indivFans: 40, happy: -2, stress: 4, stats: ['vocal', 'dance', 'looks'], fee: 0, feeCat: null },
-    regional:  { label: '지방 행사', p: 1, groupFans: 60, indivFans: 25, happy: -3, stress: 5, stats: ['vocal', 'dance', 'charm'], fee: 6e6, feeCat: '행사 출연료' },
-    tv:        { label: 'TV 출연', p: 1, groupFans: 80, indivFans: 55, happy: -2, stress: 4, stats: ['variety', 'charm'], fee: 2e6, feeCat: '기타 수익' },
-    youtube:   { label: '유튜브 출연', p: 1, groupFans: 50, indivFans: 70, happy: -1, stress: 2, stats: ['variety', 'charm', 'looks'], fee: 1e6, feeCat: '협찬 수익' },
-    rest:      { label: '휴식', p: 1, groupFans: 0, indivFans: 0, happy: 8, stress: -10, stats: [], fee: 0, feeCat: null }
+    musicShow: { label: '음악방송', p: 1, groupFans: 120, indivFans: 40, happy: -2, stress: 2, stats: ['vocal', 'dance', 'looks'], fee: 0, feeCat: null },
+    regional:  { label: '지방 행사', p: 1, groupFans: 60, indivFans: 25, happy: -3, stress: 3, stats: ['vocal', 'dance', 'charm'], fee: 6e6, feeCat: '행사 출연료' },
+    tv:        { label: 'TV 출연', p: 1, groupFans: 80, indivFans: 55, happy: -2, stress: 2, stats: ['variety', 'charm'], fee: 2e6, feeCat: '기타 수익' },
+    youtube:   { label: '유튜브 출연', p: 1, groupFans: 50, indivFans: 70, happy: -1, stress: 1, stats: ['variety', 'charm', 'looks'], fee: 1e6, feeCat: '협찬 수익' },
+    rest:      { label: '휴식', p: 1, groupFans: 0, indivFans: 0, happy: 8, stress: -12, stats: [], fee: 0, feeCat: null }
   },
   ACTIVITY_ORDER: ['musicShow', 'regional', 'tv', 'youtube', 'rest'],
 
@@ -366,12 +382,15 @@ var CONFIG = {
 
   EVENT_CHANCE: 0.6,         // 주마다 이벤트가 발생할 확률
   EVENT_NO_REPEAT: 4,        // 최근 n개 이벤트는 다시 뽑지 않음
+  POS_EVENT_STAT: [0.7, 1.6], // 멤버 평균 능력치 D → SS 일 때 긍정 이벤트 확률 배율 (인성 포함)
+  NEG_EVENT_CHAR: [1.6, 0.7], // 멤버 평균 인성 D → SS 일 때 부정 이벤트 확률 배율
 
   YEAR_END: {
     concert:  { label: '콘서트 개최', baseCost: 2.5e8, perHeadCost: 7e4, ticket: 1.1e5, rate: 0.08, cap: 50000 },
     fanmeet:  { label: '팬미팅 개최', baseCost: 5e7, perHeadCost: 1e4, ticket: 6e4, rate: 0.06, cap: 8000 },
     festival: { label: '대학축제 참가', fee: 3e7 },
-    regional: { label: '지방 행사 참가', fee: 2.5e7 }
+    regional: { label: '지방 행사 참가', fee: 2.5e7 },
+    freetime: { label: '멤버 자유시간 부여', perMember: 1e7, stress: -50, happy: 8 }
   },
 
   RIVAL_COUNT: [3, 5],
@@ -478,8 +497,36 @@ function currentAlbum(state) { return state.albums.length ? state.albums[state.a
 function fixedCostOf(state) { return Math.round(sizeCfg(state).fixedCost * (state.company.fixedCostMult || 1)); }
 
 /* ---------- 거래 (모든 돈의 이동은 여기를 지난다) ---------- */
+function facilities(state) { if (!state.company.facilities) state.company.facilities = {}; return state.company.facilities; }
+function hasItem(state, key) { return !!facilities(state)[key]; }
+function careMax(state) { return Math.min(CONFIG.CARE_MAX, CONFIG.CARE_BASE + CONFIG.SHOP.reduce(function (s, it) { return s + (it.care && hasItem(state, it.key) ? it.care : 0); }, 0)); }
+function facilityBonus(state) {
+  var b = { pop: 0, music: 0, buzz: 0, fan: 0 };
+  CONFIG.SHOP.forEach(function (it) { if (it.album && hasItem(state, it.key)) Object.keys(it.album).forEach(function (k) { b[k] += it.album[k]; }); });
+  return b;
+}
+function shopInfo(state) {
+  return CONFIG.SHOP.map(function (it) {
+    var owned = hasItem(state, it.key), reason = '';
+    if (owned) reason = '이미 보유 중';
+    else if (state.phase === 'casting' || state.phase === 'final') reason = '데뷔 후 연중에만 살 수 있어요';
+    else if (it.req && !hasItem(state, it.req)) reason = CONFIG.SHOP.filter(function (x) { return x.key === it.req; })[0].label + '을(를) 먼저 사야 해요';
+    else if (it.care && careMax(state) >= CONFIG.CARE_MAX) reason = '관리 기회가 이미 최대예요';
+    else if (state.money < it.price) reason = '자금이 부족해요';
+    return { item: it, owned: owned, canBuy: !reason, reason: reason };
+  });
+}
+function buyItem(state, key) {
+  var info = shopInfo(state).filter(function (x) { return x.item.key === key; })[0];
+  if (!info) throw new Error('없는 상품이에요');
+  if (!info.canBuy) throw new Error(info.reason);
+  addTx(state, 'out', '시설 투자', info.item.price, info.item.label + ' 구매');
+  facilities(state)[key] = { year: state.year, cycle: state.cycle };
+  if (info.item.care && state.settledYear === state.year) state.carePoints = Math.min(CONFIG.CARE_MAX, state.carePoints + info.item.care);
+  log(state, '[상점] ' + info.item.label + ' 구매', 'good');
+}
 var INCOME_CATS = ['음원 수익', '음반 판매 수익', '광고 수익', '행사 출연료', '콘서트 수익', '팬미팅 수익', '협찬 수익', '기타 수익'];
-var EXPENSE_CATS = ['앨범 제작비', '멤버 유지비', '직원 인건비', '사무실 운영비', '마케팅비', '콘서트 개최비', '행사 운영비', '스캔들 대응 비용', '기타 지출'];
+var EXPENSE_CATS = ['앨범 제작비', '멤버 유지비', '직원 인건비', '사무실 운영비', '마케팅비', '콘서트 개최비', '행사 운영비', '스캔들 대응 비용', '시설 투자', '기타 지출'];
 function addTx(state, type, cat, amount, memo, financing) {
   amount = Math.round(Math.abs(amount));
   if (!amount) return 0;
@@ -696,7 +743,7 @@ function doYearStart(state) {
   state.obligations.forEach(function (o) { if (o.yearsLeft > 0) { lines.push(['투자 배당금', addTx(state, 'out', '기타 지출', o.amount, '투자자 배당')]); o.yearsLeft--; } });
   state.obligations = state.obligations.filter(function (o) { return o.yearsLeft > 0; });
   members(state).forEach(function (m) { m.contractYears = CONFIG.YEARS - state.year + 1; });
-  state.carePoints = sizeCfg(state).care;
+  state.carePoints = careMax(state);
   state.yearMods = { marketing: 1 };
   state.settledYear = state.year;
   state.fansAtYearStart = totalFans(state);
@@ -728,10 +775,12 @@ function produceAlbum(state, choice) {
   var momentum = prev ? clamp((prev.final - 55) / 5, -5, 8) : 0;
   var musicTrait = ms.reduce(function (s, m) { return s + (TRAITS[m.trait].musicScore || 0); }, 0);
   var musicP = ms.filter(function (m) { return hasP(m, '완벽주의') || hasP(m, '예민함'); }).length * 1.5;
+  var fb = facilityBonus(state);
   var pop = 22 + statAvg(ms, ['looks', 'charm', 'vocal']) / 6 * 30 + pr.pop + mv.pop + lg(tf) * 2 + momentum + randf(-12, 12);
   var music = 18 + (statAvg(ms, ['vocal']) * 0.6 + statAvg(ms, ['dance']) * 0.4) / 6 * 38 + pr.music + Math.min(9, musicTrait) + Math.min(6, musicP) + randf(-12, 12);
   var buzz = 18 + statAvg(ms, ['looks', 'variety', 'charm']) / 6 * 26 + mv.buzz + st.buzz + state.company.fame / 10 + randf(-15, 15);
   var fan = 20 + st.fan + lg(tf) * 3 + statAvg(ms, ['charm', 'looks']) / 6 * 20 + avgHappy(state) / 10 + randf(-10, 10);
+  pop += fb.pop; music += fb.music; buzz += fb.buzz; fan += fb.fan;
   var sc = { pop: Math.round(clamp(pop, 0, 100)), music: Math.round(clamp(music, 0, 100)), buzz: Math.round(clamp(buzz, 0, 100)), fan: Math.round(clamp(fan, 0, 100)) };
   var W = A.weights, final = sc.pop * W.pop + sc.music * W.music + sc.buzz * W.buzz + sc.fan * W.fan;
   var allTop = choice.producer === 2 && choice.mv === 2 && choice.styling === 2;
@@ -1048,6 +1097,29 @@ var EVENTS = [
   { id: 'plagiarism', type: 'neg', title: '안무 표절 의혹', weight: 2, crisisKey: 'plagiarism' },
   { id: 'agency', type: 'neg', title: '소속사 운영 논란', weight: 2, crisisKey: 'agency', cond: function (s) { return avgHappy(s) < 55; } },
   { id: 'stage_issue', type: 'neg', title: '무대 실수 논란', weight: 2, crisisKey: 'stage_issue', cond: function (s, c) { return c.alloc.musicShow > 0; } },
+  // ---------- 인성 성장 이벤트 (인성은 이 이벤트들과 '진심 어린 사과'로만 오른다) ----------
+  { id: 'donation', type: 'pos', title: '숨은 기부 미담', weight: 5, cond: function (s) { return members(s).some(function (m) { return m.stats.character < 6; }) && totalFans(s) >= 3000; },
+    target: function (s) { return wPickMember(s, function (m) { return m.stats.character < 6 ? m.stats.charm : 0; }); },
+    text: function (s, m) { return m.name + '이(가) 몇 년째 이름을 숨기고 보육원에 기부해 온 사실이 알려졌어요.'; },
+    apply: function (s, m, f) { f.stat(m, 'character', 1, '기부 미담'); f.mfans(m, 500 * ex(s)); f.fame(1); } },
+  { id: 'fan_kindness', type: 'pos', title: '팬 사인회 미담', weight: 6, cond: function (s) { return members(s).some(function (m) { return m.stats.character < 6; }); },
+    target: function (s) { return wPickMember(s, function (m) { return m.stats.character < 6 ? 1 : 0; }); },
+    text: function (s, m) { return '팬 사인회에서 몸이 불편한 팬을 끝까지 챙긴 ' + m.name + '의 모습이 화제가 됐어요.'; },
+    apply: function (s, m, f) { f.stat(m, 'character', 1, '팬 사인회 미담'); f.mfans(m, 300 * ex(s)); f.happy(m, 3); } },
+  { id: 'volunteer', type: 'neu', title: '봉사활동 제안', weight: 7, cond: function (s) { return members(s).some(function (m) { return m.stats.character < 6; }); },
+    target: function (s) { return members(s).filter(function (m) { return m.stats.character < 6; }).sort(function (a, b) { return a.stats.character - b.stats.character; })[0]; },
+    text: function (s, m) { return '연탄 나눔 봉사단에서 ' + m.name + '의 참여를 요청했어요. 쉬는 날을 써야 해요.'; },
+    choices: [
+      { label: '참여한다', desc: '인성 한 단계 상승, 스트레스 +5, 명성 +1', apply: function (s, m, f) { f.stat(m, 'character', 1, '봉사활동'); f.stress(m, 5); f.fame(1); m.history.push({ year: s.year, text: '연탄 나눔 봉사 참여' }); } },
+      { label: '일정상 거절한다', desc: '멤버 휴식 유지', apply: function (s, m, f) { f.happy(m, 2); } }
+    ] },
+  { id: 'mentor', type: 'neu', title: '선배 아티스트의 멘토링', weight: 5, cond: function (s) { return members(s).some(function (m) { return m.stats.character < 6; }); },
+    target: function (s) { return wPickMember(s, function (m) { return m.stats.character < 6 ? 7 - m.stats.character : 0; }); },
+    text: function (s, m) { return '존경받는 선배 가수가 ' + m.name + '에게 1:1 멘토링을 해 주겠대요. 사례비 2,000만 원이 필요해요.'; },
+    choices: [
+      { label: '멘토링 받기', desc: '인성 한 단계 상승 (2,000만 원)', cost: 2e7, apply: function (s, m, f) { f.money(-2e7, '기타 지출', m.name + ' 멘토링 사례비'); f.stat(m, 'character', 1, '선배의 멘토링'); f.happy(m, 3); } },
+      { label: '다음 기회에', desc: '변화 없음', apply: function (s, m, f) { f.note('정중히 미뤘어요.'); } }
+    ] },
   // ---------- 중립 ----------
   { id: 'new_ad', type: 'neu', title: '새로운 광고 제안', weight: 6, cond: function (s) { return totalFans(s) >= 1000; },
     target: function (s) { return wPickMember(s, function (m) { return m.stats.looks + m.stats.charm; }); },
@@ -1084,12 +1156,22 @@ var EVENTS = [
 ];
 var EVENT_MAP = {}; EVENTS.forEach(function (e) { EVENT_MAP[e.id] = e; });
 
+function posEventMult(state) {
+  var r = CONFIG.POS_EVENT_STAT, a = statAvg(members(state), CONFIG.STAT_KEYS);
+  return Math.round((r[0] + (r[1] - r[0]) * (a - 1) / 5) * 100) / 100;
+}
+function negEventMult(state) {
+  var r = CONFIG.NEG_EVENT_CHAR, a = statAvg(members(state), ['character']);
+  return Math.round((r[0] + (r[1] - r[0]) * (a - 1) / 5) * 100) / 100;
+}
 function rollEvent(state, ctx) {
   if (!chance(CONFIG.EVENT_CHANCE)) return null;
   var h = avgHappy(state), recent = state.recentEvents.slice(-CONFIG.EVENT_NO_REPEAT);
   var pool = EVENTS.filter(function (e) { return recent.indexOf(e.id) < 0 && (!e.cond || e.cond(state, ctx)); });
   var ev = weightedPick(pool, function (e) {
     var w = e.weight * (e.wfn ? e.wfn(state) : 1);
+    if (e.type === 'pos') w *= posEventMult(state);
+    if (e.type === 'neg') w *= negEventMult(state);
     if (e.type === 'pos' && h >= 80) w *= 1.3;
     if (e.type === 'neg' && h < 40) w *= 1.25;
     return w;
@@ -1127,7 +1209,7 @@ function resolveEvent(state, choiceIdx) {
     var c = CRISIS_CHOICES[choiceIdx]; if (!c) throw new Error('선택지를 골라 주세요');
     if (c.cost && state.money < c.cost) throw new Error('자금이 부족해요');
     var t = p.crisis.isTrue, good;
-    if (c.key === 'apology') { if (t) { f.pctFans(-0.02); f.fame(-1); good = true; } else { f.pctFans(-0.03); if (m) f.happy(m, -10); else f.happyAll(-4); good = false; } }
+    if (c.key === 'apology') { if (t) { f.pctFans(-0.02); f.fame(-1); good = true; if (m && chance(0.5)) { f.stat(m, 'character', 1, '진심 어린 반성'); f.note(m.name + '이(가) 이번 일을 계기로 크게 성장했어요.'); } } else { f.pctFans(-0.03); if (m) f.happy(m, -10); else f.happyAll(-4); good = false; } }
     else if (c.key === 'explain') { if (!t) { f.pctFans(0.01); f.fame(1); good = true; } else { f.pctFans(-0.07); f.fame(-4); good = false; } }
     else if (c.key === 'legal') { f.money(-c.cost, '스캔들 대응 비용', '법률 대응'); if (!t) { f.pctFans(0.02); f.fame(2); if (m) f.happy(m, 5); good = true; } else { f.pctFans(-0.05); f.fame(-3); good = false; } }
     else { if (chance(0.5)) { f.pctFans(-0.01); f.note('다행히 금방 잠잠해졌어요.'); good = true; } else { f.pctFans(-0.05); if (m) f.happy(m, -8); else f.happyAll(-4); good = false; } }
@@ -1161,16 +1243,17 @@ function trainMember(state, id, key) {
   if (state.carePoints <= 0) throw new Error('올해 관리 횟수를 모두 썼어요');
   if (state.money < CONFIG.TRAIN_COST) throw new Error('자금이 부족해요');
   if (m.stats[key] >= 6) throw new Error('이미 최고 등급이에요');
+  if (CONFIG.UNTRAINABLE.indexOf(key) >= 0) throw new Error('인성은 트레이닝으로 올릴 수 없어요. 특별한 이벤트로만 올라요');
   addTx(state, 'out', '기타 지출', CONFIG.TRAIN_COST, m.name + ' ' + CONFIG.STAT_LABELS[key] + ' 트레이닝');
-  changeStat(state, m, key, 1, '트레이닝'); m.stress = clamp(m.stress + 10, 0, 100); state.carePoints--;
+  changeStat(state, m, key, 1, '트레이닝'); m.stress = clamp(m.stress + CONFIG.TRAIN_STRESS, 0, 100); state.carePoints--;
 }
 function careMember(state, id) {
   var m = byId(state, id); if (!m) throw new Error('멤버가 없어요');
   if (!canManage(state)) throw new Error('지금은 관리할 수 없어요');
   if (state.carePoints <= 0) throw new Error('올해 관리 횟수를 모두 썼어요');
   if (state.money < CONFIG.CARE_COST) throw new Error('자금이 부족해요');
-  addTx(state, 'out', '기타 지출', CONFIG.CARE_COST, m.name + ' 개별 케어');
-  m.happiness = clamp(m.happiness + 12, 0, 100); m.stress = clamp(m.stress - 10, 0, 100); state.carePoints--;
+  addTx(state, 'out', '기타 지출', CONFIG.CARE_COST, m.name + ' 스트레스 케어');
+  m.happiness = clamp(m.happiness + CONFIG.CARE_HAPPY, 0, 100); m.stress = clamp(m.stress + CONFIG.CARE_STRESS, 0, 100); state.carePoints--;
 }
 
 /* ---------- 연말 활동 ---------- */
@@ -1190,7 +1273,8 @@ function yearEndEstimates(state) {
     concert: { label: Y.concert.label, cost: cCost, revenue: cRev, attendees: cAtt, warn: cRev < cCost ? '팬덤이 부족해 적자가 예상돼요. 적자면 멤버 행복도가 크게 떨어져요.' : '' },
     fanmeet: { label: Y.fanmeet.label, cost: fCost, revenue: fRev, attendees: fAtt, warn: fRev < fCost ? '참석 인원이 적어 소폭 적자가 예상돼요.' : '' },
     festival: { label: Y.festival.label, cost: 0, revenue: uRev, warn: '' },
-    regional: { label: Y.regional.label, cost: 0, revenue: rRev, warn: '' }
+    regional: { label: Y.regional.label, cost: 0, revenue: rRev, warn: '' },
+    freetime: { label: Y.freetime.label, cost: ms.length * Y.freetime.perMember, revenue: 0, warn: '', note: '멤버 전원 스트레스 ' + Y.freetime.stress + ', 행복도 +' + Y.freetime.happy + ' · 수익 없음' }
   };
 }
 function doYearEnd(state, key) {
@@ -1214,6 +1298,11 @@ function doYearEnd(state, key) {
   } else if (key === 'festival') {
     var r3 = Math.round(est.revenue * rnd); addTx(state, 'in', '행사 출연료', r3, '대학축제');
     res.cost = 0; res.revenue = r3; f.gfans(800 * exposure(state) * (currentAlbum(state).scores.pop / 60)); f.happyAll(-3); f.fame(1);
+  } else if (key === 'freetime') {
+    addTx(state, 'out', '기타 지출', est.cost, '멤버 자유시간 지원비');
+    res.cost = est.cost; res.revenue = 0;
+    f.stressAll(CONFIG.YEAR_END.freetime.stress); f.happyAll(CONFIG.YEAR_END.freetime.happy);
+    sns(state, 'rest');
   } else {
     var r4 = Math.round(est.revenue * rnd); addTx(state, 'in', '행사 출연료', r4, '연말 지방 행사');
     res.cost = 0; res.revenue = r4; f.gfans(300 * exposure(state)); f.happyAll(-2);
@@ -1696,10 +1785,12 @@ function viewHowto() {
     sec('🎯 목표', '<p class="small">7년 동안 아이돌 그룹을 키워 회사를 성장시키세요. 7년 뒤 <b>영업 성과 35% · 팬덤 30% · 대중 성과 20% · 기업 명성 15%</b>로 최종 평가를 받아요.</p>') +
     sec('🔁 1년의 흐름', '<p class="small">운영비 정산 → 앨범 제작 → 3주 활동(매주 8P) → 연말 활동 → 경쟁사 동향 → 시상식 → 연간 결산</p><p class="small muted">홈 화면의 <b>「다음 할 일」</b> 카드만 따라가면 돼요.</p>') +
     sec('🎤 캐스팅', '<p class="small">회사 규모마다 쓸 수 있는 방법과 인원이 달라요. 오디션은 고급 인재가 많고, 길거리 캐스팅은 무료지만 실력이 들쭉날쭉해요.</p>') +
-    sec('📊 능력치', '<p class="small">외모·매력·예능감·보컬·댄스·인성을 D~SS 6단계로 관리해요. 이벤트·트레이닝으로 <b>한 번에 한 단계씩</b> 오르내려요.</p>') +
+    sec('📊 능력치', '<p class="small">외모·매력·예능감·보컬·댄스·인성을 D~SS 6단계로 관리해요. 이벤트·트레이닝으로 <b>한 번에 한 단계씩</b> 오르내려요. 단, <b>인성은 트레이닝으로 올릴 수 없고</b> 봉사활동·기부 미담·팬 사인회 미담·선배 멘토링 이벤트, 스캔들 때의 진심 어린 사과로만 올라요. 멤버 평균 능력치가 높을수록 활동 중 <b>긍정 이벤트가 더 자주</b>, 평균 인성이 낮을수록 <b>부정 이벤트가 더 자주</b> 생겨요.</p>') +
     sec('💗 행복도', '<p class="small">80 이상이면 좋은 일이 더 자주 생기고, 40 미만이면 슬럼프, 20 미만이면 계약 해지 위기가 와요. 휴식과 개별 케어로 회복하세요.</p>') +
     sec('💿 앨범', '<p class="small">프로듀서·뮤직비디오·메이크업 투자에 따라 대중성·음악성·화제성·팬덤 반응이 정해져요. 세 항목 모두 최고급이면 최소 B등급은 보장돼요.</p>') +
     sec('🏆 차트와 음방', '<p class="small">매주 경쟁 그룹과 음원 차트에서 맞붙어요. 음악방송에 P를 쓰면 1위 트로피에 도전할 수 있어요.</p>') +
+    sec('🛒 상점', '<p class="small">아주 비싸지만 연습실·녹음 장비를 사면 앨범 평가에 소폭 보너스가 붙어요. 관리 아이템을 사면 1년 관리 기회(기본 3회)가 1회씩 늘어 최대 5회가 돼요.</p>') +
+    sec('🌿 스트레스', '<p class="small">활동하면 스트레스가 쌓여요. 휴식, 스트레스 케어, 연말 「멤버 자유시간 부여」(스트레스 -50)로 풀어 주세요.</p>') +
     sec('💸 파산 위기', '<p class="small">자금이 마이너스가 되면 긴급 대출이나 구조조정을 골라야 해요. 대출은 이자와 함께 매년 갚아야 해요.</p>') +
     '<button class="btn block lg" data-act="screen" data-to="title">처음 화면으로</button></div>';
 }
@@ -1747,7 +1838,7 @@ function viewFound() {
     return '<button class="choice" role="radio" aria-checked="' + (f.size === k) + '" data-act="pickSize" data-k="' + k + '">' +
       '<div class="row between"><h3>' + c.label + ' 기획사</h3><span class="chip ' + diffCls + '">난이도 ' + c.difficulty + '</span></div>' +
       '<p class="small muted" style="margin:6px 0 10px">' + c.desc + '</p>' +
-      '<dl class="kv"><dt>초기 자금</dt><dd>' + fmtKRW(c.money) + '</dd><dt>연간 고정비</dt><dd>' + fmtKRW(c.fixedCost) + '</dd><dt>초기 명성</dt><dd>' + c.fame + ' / 100</dd><dt>마케팅 능력</dt><dd>×' + c.marketing + '</dd><dt>멤버 관리 (연간 케어·트레이닝)</dt><dd>' + c.care + '회</dd><dt>캐스팅</dt><dd>' + castTxt + '</dd></dl></button>';
+      '<dl class="kv"><dt>초기 자금</dt><dd>' + fmtKRW(c.money) + '</dd><dt>연간 고정비</dt><dd>' + fmtKRW(c.fixedCost) + '</dd><dt>초기 명성</dt><dd>' + c.fame + ' / 100</dd><dt>마케팅 능력</dt><dd>×' + c.marketing + '</dd><dt>멤버 관리 능력 (활동 피로)</dt><dd>×' + c.mgmt + '</dd><dt>캐스팅</dt><dd>' + castTxt + '</dd></dl></button>';
   }).join('');
   var ok = f.name.trim() && f.size;
   return '<div class="page stack">' + backBar('회사 창립') +
@@ -1803,10 +1894,10 @@ function viewCasting() {
 }
 
 /* ---------- 메인 ---------- */
-var TABS = [['home', '현황'], ['members', '멤버'], ['album', '앨범'], ['schedule', '스케줄'], ['fandom', '팬덤'], ['finance', '재정'], ['rivals', '경쟁사']];
+var TABS = [['home', '현황'], ['members', '멤버'], ['album', '앨범'], ['schedule', '스케줄'], ['fandom', '팬덤'], ['finance', '재정'], ['shop', '상점'], ['rivals', '경쟁사']];
 function viewMain() {
   var dots = { album: S.phase === 'album' || S.phase === 'albumResult', schedule: S.phase === 'week', home: ['yearStart', 'activitySummary', 'yearEnd', 'yearEndResult', 'rivals', 'awards', 'annual', 'final'].indexOf(S.phase) >= 0 };
-  var body = { home: tabHome, members: tabMembers, album: tabAlbum, schedule: tabSchedule, fandom: tabFandom, finance: tabFinance, rivals: tabRivals }[UI.tab]();
+  var body = { home: tabHome, members: tabMembers, album: tabAlbum, schedule: tabSchedule, fandom: tabFandom, finance: tabFinance, shop: tabShop, rivals: tabRivals }[UI.tab]();
   return header() + '<main class="page stack" id="main">' + banners() + body + '</main>' +
     '<nav class="nav" id="bottom-nav" aria-label="하단 메뉴">' + TABS.map(function (t) { return '<button data-act="tab" data-tab="' + t[0] + '"' + (UI.tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (dots[t[0]] && UI.tab !== t[0] ? '<span class="dot" aria-label="할 일 있음"></span>' : '') + '</button>'; }).join('') + '</nav>';
 }
@@ -1862,9 +1953,9 @@ function phaseCard() {
   }
   if (p === 'yearEnd') {
     var est = yearEndEstimates(S);
-    return '<p>한 해를 마무리할 연말 활동을 하나 골라요. 수익은 팬덤·인기·행복도에 따라 달라져요.</p><div class="stack" role="radiogroup">' + ['concert', 'fanmeet', 'festival', 'regional'].map(function (k) {
+    return '<p>한 해를 마무리할 연말 활동을 하나 골라요. 수익은 팬덤·인기·행복도에 따라 달라져요.</p><div class="stack" role="radiogroup">' + ['concert', 'fanmeet', 'festival', 'regional', 'freetime'].map(function (k) {
       var x = est[k], pf = x.revenue - x.cost;
-      return '<button class="choice" data-act="yearEndPick" data-k="' + k + '"' + (blocker() ? ' disabled' : '') + '><div class="row between"><h3>' + x.label + '</h3><span class="chip ' + (pf >= 0 ? 'mint' : 'red') + '">예상 ' + signed(pf, true) + '</span></div><dl class="kv" style="margin-top:8px"><dt>비용</dt><dd>' + (x.cost ? fmtKRW(x.cost) : '없음') + '</dd><dt>예상 수익</dt><dd>' + fmtKRW(x.revenue) + '</dd>' + (x.attendees != null ? '<dt>예상 관객</dt><dd>' + fmtNum(x.attendees) + '명</dd>' : '') + '</dl>' + (x.warn ? '<p class="xs neg" style="margin-top:6px">⚠ ' + x.warn + '</p>' : '') + '</button>';
+      return '<button class="choice" data-act="yearEndPick" data-k="' + k + '"' + (blocker() ? ' disabled' : '') + '><div class="row between"><h3>' + x.label + '</h3><span class="chip ' + (pf >= 0 ? 'mint' : 'red') + '">예상 ' + signed(pf, true) + '</span></div><dl class="kv" style="margin-top:8px"><dt>비용</dt><dd>' + (x.cost ? fmtKRW(x.cost) : '없음') + '</dd><dt>예상 수익</dt><dd>' + fmtKRW(x.revenue) + '</dd>' + (x.attendees != null ? '<dt>예상 관객</dt><dd>' + fmtNum(x.attendees) + '명</dd>' : '') + '</dl>' + (x.note ? '<p class="xs" style="margin-top:6px">🌿 ' + x.note + '</p>' : '') + (x.warn ? '<p class="xs neg" style="margin-top:6px">⚠ ' + x.warn + '</p>' : '') + '</button>';
     }).join('') + '</div>' + (blocker() ? '<p class="disabled-reason">' + blocker() + '</p>' : '');
   }
   if (p === 'yearEndResult') {
@@ -1897,8 +1988,9 @@ function newsList(list) {
 /* ----- 멤버 탭 ----- */
 function tabMembers() {
   var can = canManage(S);
-  return '<div class="row between"><h2>멤버 관리</h2><span class="chip ' + (S.carePoints ? 'mint' : 'gray') + '">올해 관리 기회 ' + S.carePoints + '회</span></div>' +
-    '<p class="small muted">멤버를 누르면 상세 정보와 트레이닝(능력치 한 단계 상승, ' + fmtShort(CONFIG.TRAIN_COST) + '원)·개별 케어(행복도 +12, ' + fmtShort(CONFIG.CARE_COST) + '원)를 할 수 있어요.' + (can ? '' : ' 지금 단계에서는 관리할 수 없어요.') + '</p>' +
+  return '<div class="row between"><h2>멤버 관리</h2><span class="chip ' + (S.carePoints ? 'mint' : 'gray') + '">관리 기회 ' + S.carePoints + ' / ' + careMax(S) + '</span></div>' +
+    '<p class="small muted">멤버를 누르면 <b>트레이닝</b>(능력치 한 단계 상승, ' + fmtShort(CONFIG.TRAIN_COST) + '원)이나 <b>스트레스 케어</b>(스트레스 ' + CONFIG.CARE_STRESS + ', ' + fmtShort(CONFIG.CARE_COST) + '원)를 할 수 있어요. 관리 기회는 1년에 ' + careMax(S) + '회예요(기본 ' + CONFIG.CARE_BASE + '회, 상점 아이템으로 최대 ' + CONFIG.CARE_MAX + '회).' + (can ? '' : ' 지금 단계에서는 관리할 수 없어요.') + '</p>' +
+    '<div class="banner info">✨ 멤버 평균 능력치가 높을수록 활동 중 좋은 일이 자주 생겨요. 지금 긍정 이벤트 확률 <b>×' + posEventMult(S) + '</b> (평균 ' + gradeLabel(Math.round(statAvg(members(S), CONFIG.STAT_KEYS))) + ')<br>⚠ 멤버 평균 인성이 낮을수록 나쁜 일이 자주 생겨요. 지금 부정 이벤트 확률 <b>×' + negEventMult(S) + '</b> (평균 인성 ' + gradeLabel(Math.round(statAvg(members(S), ['character']))) + ')</div>' +
     members(S).map(function (m) {
       return '<button class="card member-card stack" data-act="memberDetail" data-id="' + m.id + '">' + memberSummary(m) +
         '<div class="row wrap" style="gap:4px">' + m.positions.map(function (p) { return '<span class="chip gray">' + p + '</span>'; }).join('') + (m.hiatus > 0 ? '<span class="chip red">활동 중단 ' + m.hiatus + '주</span>' : '') + '</div>' +
@@ -2042,6 +2134,21 @@ function bankruptBox() {
 }
 
 /* ----- 경쟁사 탭 ----- */
+function tabShop() {
+  var info = shopInfo(S), groups = [];
+  info.forEach(function (x) { if (groups.indexOf(x.item.group) < 0) groups.push(x.item.group); });
+  var fb = facilityBonus(S);
+  return '<div class="row between"><h2>상점</h2><span class="chip">자금 ' + fmtShort(S.money) + '원</span></div>' +
+    '<p class="small muted">회사 시설에 투자해요. 한 번 사면 계속 유지되고, 7년 계약이 끝나 새 계약을 해도 남아요. 대신 아주 비싸요.</p>' +
+    '<section class="card soft"><dl class="kv"><dt>앨범 제작 보너스</dt><dd>음악성 +' + fb.music + ' · 대중성 +' + fb.pop + ' · 팬덤 반응 +' + fb.fan + '</dd><dt>1년 관리 기회</dt><dd>' + careMax(S) + ' / ' + CONFIG.CARE_MAX + '회</dd></dl></section>' +
+    groups.map(function (g) {
+      return '<p class="section-label">' + g + '</p>' + info.filter(function (x) { return x.item.group === g; }).map(function (x) {
+        var it = x.item, eff = it.album ? Object.keys(it.album).map(function (k) { return { music: '음악성', pop: '대중성', fan: '팬덤 반응', buzz: '화제성' }[k] + ' +' + it.album[k]; }).join(' · ') + ' (앨범 제작 시)' : '관리 기회 +' + it.care + '회 (1년마다)';
+        return '<section class="card stack"><div class="row between"><h3>' + it.label + '</h3>' + (x.owned ? '<span class="chip mint">보유 중</span>' : '<span class="chip yellow">' + fmtShort(it.price) + '원</span>') + '</div><p class="small muted">' + it.desc + '</p><p class="small bold">효과: ' + eff + '</p>' +
+          (x.owned ? '' : '<button class="btn block" data-act="askBuy" data-k="' + it.key + '"' + (x.canBuy ? '' : ' disabled') + '>' + fmtKRW(it.price) + ' 구매</button>' + (x.canBuy ? '' : '<p class="disabled-reason">' + x.reason + '</p>')) + '</section>';
+      }).join('');
+    }).join('') + '<p class="xs muted">시설 투자비는 지출로 잡혀 그해 영업이익에서 빠져요.</p>';
+}
 function tabRivals() {
   var me = { name: S.company.name, fame: S.company.fame, fans: totalFans(S), me: true };
   var rank = S.rivals.map(function (r) { return { name: r.name, fame: r.fame, fans: rivalTotalFans(r) }; }).concat([me]).sort(function (a, b) { return b.fans - a.fans; });
@@ -2115,13 +2222,13 @@ function memberModal(m) {
   if (!m) return '';
   var can = canManage(S), cp = S.carePoints > 0;
   var reason = !can ? '지금 단계에서는 관리할 수 없어요' : !cp ? '올해 관리 기회를 모두 썼어요' : '';
-  var trainBtns = CONFIG.STAT_KEYS.map(function (k) { var no = reason || m.stats[k] >= 6 || S.money < CONFIG.TRAIN_COST; return '<button class="btn sm ' + (no ? '' : 'soft') + '" data-act="askTrain" data-id="' + m.id + '" data-k="' + k + '"' + (no ? ' disabled' : '') + '>' + CONFIG.STAT_LABELS[k] + ' ▲</button>'; }).join('');
+  var trainBtns = CONFIG.STAT_KEYS.filter(function (k) { return CONFIG.UNTRAINABLE.indexOf(k) < 0; }).map(function (k) { var no = reason || m.stats[k] >= 6 || S.money < CONFIG.TRAIN_COST; return '<button class="btn sm ' + (no ? '' : 'soft') + '" data-act="askTrain" data-id="' + m.id + '" data-k="' + k + '"' + (no ? ' disabled' : '') + '>' + CONFIG.STAT_LABELS[k] + ' ▲</button>'; }).join('') + '<p class="xs muted" style="width:100%">인성은 트레이닝으로 올릴 수 없어요. 봉사활동·미담·멘토링 같은 이벤트로만 올라요.</p>';
   var hist = m.history.slice().reverse().slice(0, 12);
   return modalWrap(esc(m.name), '<div class="row" style="margin-bottom:12px">' + avatar(m, true) + '<div><div class="row wrap" style="gap:4px">' + m.positions.map(function (p) { return '<span class="chip">' + p + '</span>'; }).join('') + '</div><p class="small muted" style="margin-top:4px">' + m.age + '세 · 계약 ' + m.contractYears + '년 남음 · 개인 팬 ' + fmtNum(m.fans) + '</p></div></div>' +
     '<div class="card soft stack"><h3>성격 · 개성</h3>' + m.personality.map(function (p) { return '<p class="small"><span class="chip sky">' + p + '</span> ' + PERSONALITIES[p].desc + '</p>'; }).join('') + '<p class="small"><span class="chip pink">' + m.trait + '</span> ' + TRAITS[m.trait].desc + '</p></div>' +
     '<div class="card soft stack" style="margin-top:12px"><h3>능력치</h3>' + statBars(m) + '</div>' +
     '<div class="card soft stack" style="margin-top:12px"><div class="row between small"><b>행복도 ' + m.happiness + ' (' + happyLabel(m.happiness) + ')</b><b>스트레스 ' + m.stress + '</b></div>' + gauge(m.happiness, happyCls(m.happiness), '행복도') + gauge(m.stress, stressCls(m.stress), '스트레스') + '<p class="xs muted">80↑ 좋은 일 증가 · 40↓ 슬럼프 위험 · 20↓ 계약 해지 위기</p></div>' +
-    '<div class="card stack" style="margin-top:12px"><h3>관리 (올해 ' + S.carePoints + '회 남음)</h3><button class="btn block" data-act="askCare" data-id="' + m.id + '"' + (reason || S.money < CONFIG.CARE_COST ? ' disabled' : '') + '>개별 케어 · ' + fmtShort(CONFIG.CARE_COST) + '원 (행복도 +12, 스트레스 -10)</button><p class="xs muted">트레이닝 · ' + fmtShort(CONFIG.TRAIN_COST) + '원 (한 단계 상승, 스트레스 +10)</p><div class="row wrap">' + trainBtns + '</div>' + (reason ? '<p class="disabled-reason">' + reason + '</p>' : '') + '</div>' +
+    '<div class="card stack" style="margin-top:12px"><h3>관리 (올해 ' + S.carePoints + '회 남음)</h3><button class="btn block" data-act="askCare" data-id="' + m.id + '"' + (reason || S.money < CONFIG.CARE_COST ? ' disabled' : '') + '>스트레스 케어 · ' + fmtShort(CONFIG.CARE_COST) + '원 (스트레스 ' + CONFIG.CARE_STRESS + ', 행복도 +' + CONFIG.CARE_HAPPY + ')</button><p class="xs muted">트레이닝 · ' + fmtShort(CONFIG.TRAIN_COST) + '원 (한 단계 상승, 스트레스 +' + CONFIG.TRAIN_STRESS + ')</p><div class="row wrap">' + trainBtns + '</div>' + (reason ? '<p class="disabled-reason">' + reason + '</p>' : '') + '</div>' +
     (hist.length ? '<details class="more" style="margin-top:8px"><summary>개인 활동 이력</summary><ul class="result-lines">' + hist.map(function (h) { return '<li>' + h.year + '년차 · ' + esc(h.text) + '</li>'; }).join('') + '</ul></details>' : ''));
 }
 
@@ -2331,6 +2438,10 @@ var ACTIONS = {
     if (add !== null) { UI.ending = false; UI.modal = null; UI.groupMode = 'continue'; UI.grp = { gender: null, size: castingFeasible(S.company.size, 5) ? 5 : 4, name: '' }; UI.screen = 'group'; renderModal(); render(); }
   },
   endingNew: function () { confirmBox('새로운 회사를 창립할까요?', '새 회사를 만드는 순간 지금 회사의 저장 데이터는 지워져요.', '새 회사 창립', function () { UI.ending = false; startFound(); }, true); },
+  askBuy: function (d) {
+    var it = CONFIG.SHOP.filter(function (x) { return x.key === d.k; })[0];
+    confirmBox(it.label + ' 구매', '<b>' + fmtKRW(it.price) + '</b>이 즉시 차감되고 되돌릴 수 없어요. 구매 후 자금은 ' + fmtKRW(S.money - it.price) + '이에요.', '구매하기', function () { commit(function () { buyItem(S, d.k); }, it.label + ' 구매 완료!'); });
+  },
   memberDetail: function (d) { openModal('member', { id: d.id }); },
   askTrain: function (d) {
     var m = byId(S, d.id);
